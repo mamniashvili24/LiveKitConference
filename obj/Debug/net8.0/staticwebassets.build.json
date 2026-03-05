@@ -1,0 +1,125 @@
+{
+  "Version": 1,
+  "Hash": "lK63N9ujTA//cNPicpamxOYKII6Td03h/wzbvaquJK4=",
+  "Source": "LiveKitConference",
+  "BasePath": "_content/LiveKitConference",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "LiveKitConference/wwwroot",
+      "Source": "LiveKitConference",
+      "ContentRoot": "/Users/nikamamniashvili/Desktop/Untitled/LiveKitConference/wwwroot/",
+      "BasePath": "_content/LiveKitConference",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/Users/nikamamniashvili/Desktop/Untitled/LiveKitConference/wwwroot/css/site.css",
+      "SourceId": "LiveKitConference",
+      "SourceType": "Discovered",
+      "ContentRoot": "/Users/nikamamniashvili/Desktop/Untitled/LiveKitConference/wwwroot/",
+      "BasePath": "_content/LiveKitConference",
+      "RelativePath": "css/site#[.{fingerprint}]?.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "Fingerprint": "hyvrsvt0wf",
+      "Integrity": "d93T6PEbG12OnfQaOfRubE5shLD+Okm32y19eRzQkec=",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/css/site.css"
+    }
+  ],
+  "Endpoints": [
+    {
+      "Route": "css/site.css",
+      "AssetFile": "/Users/nikamamniashvili/Desktop/Untitled/LiveKitConference/wwwroot/css/site.css",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "1480"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/css"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"d93T6PEbG12OnfQaOfRubE5shLD+Okm32y19eRzQkec=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Thu, 05 Mar 2026 08:19:09 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "no-cache"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "integrity",
+          "Value": "sha256-d93T6PEbG12OnfQaOfRubE5shLD+Okm32y19eRzQkec="
+        }
+      ]
+    },
+    {
+      "Route": "css/site.hyvrsvt0wf.css",
+      "AssetFile": "/Users/nikamamniashvili/Desktop/Untitled/LiveKitConference/wwwroot/css/site.css",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "1480"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/css"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"d93T6PEbG12OnfQaOfRubE5shLD+Okm32y19eRzQkec=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Thu, 05 Mar 2026 08:19:09 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "max-age=31536000, immutable"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "fingerprint",
+          "Value": "hyvrsvt0wf"
+        },
+        {
+          "Name": "label",
+          "Value": "css/site.css"
+        },
+        {
+          "Name": "integrity",
+          "Value": "sha256-d93T6PEbG12OnfQaOfRubE5shLD+Okm32y19eRzQkec="
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dgSpecHash": "fd1aTPTJSyc=",
+  "success": true,
+  "projectFilePath": "/Users/nikamamniashvili/Desktop/Untitled/LiveKitConference/LiveKitConference.csproj",
+  "expectedPackageFiles": [
+    "/Users/nikamamniashvili/.nuget/packages/google.protobuf/3.28.3/google.protobuf.3.28.3.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/livekit.server.sdk.dotnet/1.0.0/livekit.server.sdk.dotnet.1.0.0.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/microsoft.identitymodel.abstractions/8.2.1/microsoft.identitymodel.abstractions.8.2.1.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/microsoft.identitymodel.jsonwebtokens/8.2.1/microsoft.identitymodel.jsonwebtokens.8.2.1.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/microsoft.identitymodel.logging/8.2.1/microsoft.identitymodel.logging.8.2.1.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/microsoft.identitymodel.tokens/8.2.1/microsoft.identitymodel.tokens.8.2.1.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg.sha512",
+    "/Users/nikamamniashvili/.nuget/packages/system.identitymodel.tokens.jwt/8.2.1/system.identitymodel.tokens.jwt.8.2.1.nupkg.sha512"
+  ],
+  "logs": []
+}
