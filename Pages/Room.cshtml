@@ -1,0 +1,631 @@
+@page
+@model RoomModel
+@{ ViewData["Title"] = "Meeting Room"; }
+
+@section Styles {
+<style>
+/* ── Conference shell ───────────────────────────── */
+.conference {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Top bar ────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 16px;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+
+.logo-mark {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.room-pill {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 4px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.room-pill strong { color: var(--text); font-weight: 500; }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+@@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+.duration {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Video area ─────────────────────────────────── */
+.video-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px;
+  gap: 10px;
+}
+
+/* ── Main video grid ────────────────────────────── */
+.video-grid {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  overflow: hidden;
+  align-content: center;
+}
+
+/* Dynamic grid sizing rules */
+.video-grid[data-count="0"],
+.video-grid[data-count="1"] { grid-template-columns: 1fr; }
+.video-grid[data-count="2"] { grid-template-columns: 1fr 1fr; }
+.video-grid[data-count="3"],
+.video-grid[data-count="4"] { grid-template-columns: 1fr 1fr; }
+.video-grid[data-count="5"],
+.video-grid[data-count="6"] { grid-template-columns: repeat(3, 1fr); }
+.video-grid[data-count]:not([data-count="0"]):not([data-count="1"]):not([data-count="2"]):not([data-count="3"]):not([data-count="4"]):not([data-count="5"]):not([data-count="6"]) {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ── Tile ───────────────────────────────────────── */
+.tile {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.tile.speaking {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px rgba(74,222,128,.2);
+}
+
+.tile.pinned { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+
+.tile video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tile-avatar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #1a1a2e, #0d0d1a);
+}
+
+.avatar-circle {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: grid;
+  place-items: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: white;
+  box-shadow: 0 8px 32px rgba(108,99,255,.4);
+}
+
+.tile-footer {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 28px 12px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,.75), transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tile-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.you-tag {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--accent);
+  color: white;
+  border-radius: 4px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+
+.tile-icons { display: flex; gap: 5px; flex-shrink: 0; }
+
+.tile-icon {
+  width: 26px; height: 26px;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(6px);
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+}
+
+.tile-icon svg { width: 14px; height: 14px; fill: white; }
+.tile-icon.off svg { fill: var(--danger); }
+
+/* ── Bottom controls ────────────────────────────── */
+.controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px 18px;
+}
+
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 18px;
+  cursor: pointer;
+  color: var(--text);
+  min-width: 72px;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+
+.ctrl:hover { background: var(--surface2); transform: translateY(-1px); }
+.ctrl:active { transform: translateY(0); }
+
+.ctrl.on  { background: rgba(108,99,255,.12); border-color: var(--accent); }
+.ctrl.off { background: rgba(248,113,113,.08); border-color: rgba(248,113,113,.3); }
+.ctrl.end { background: rgba(248,113,113,.12); border-color: var(--danger); }
+
+.ctrl svg { width: 22px; height: 22px; fill: currentColor; }
+
+.ctrl.on  svg { fill: var(--accent); }
+.ctrl.off svg { fill: var(--danger); }
+.ctrl.end svg { fill: var(--danger); }
+
+.ctrl-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.ctrl.on  .ctrl-label { color: var(--accent); }
+.ctrl.off .ctrl-label { color: var(--danger); }
+.ctrl.end .ctrl-label { color: var(--danger); }
+
+/* ── Toast ──────────────────────────────────────── */
+.toast-wrap {
+  position: fixed;
+  top: 72px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 8px 18px;
+  font-size: 13px;
+  color: var(--text);
+  animation: toast-in .25s ease, toast-out .3s ease 2.7s forwards;
+}
+
+@@keyframes toast-in  { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+@@keyframes toast-out { to   { opacity:0; transform: translateY(-8px); } }
+
+/* ── Connecting overlay ─────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity .5s;
+}
+
+.overlay.gone { opacity: 0; pointer-events: none; }
+
+.ov-spinner {
+  width: 52px; height: 52px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@@keyframes spin { to { transform: rotate(360deg); } }
+
+.ov-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.ov-sub { font-size: 14px; color: var(--muted); }
+
+/* ── Empty placeholder ──────────────────────────── */
+.empty-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+</style>
+}
+
+<!-- Connecting overlay -->
+<div class="overlay" id="overlay">
+  <div class="ov-spinner"></div>
+  <div class="ov-title">Connecting…</div>
+  <div class="ov-sub" id="overlayRoom"></div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="conference">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-mark">LiveMeet</span>
+      <div class="room-pill">Room: <strong id="roomLabel"></strong></div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill">
+        <span class="live-dot"></span>
+        <span id="pCount">0 participants</span>
+      </div>
+      <div class="duration" id="duration">00:00</div>
+    </div>
+  </header>
+
+  <!-- Video grid -->
+  <div class="video-area">
+    <div class="video-grid" id="grid" data-count="0">
+      <div class="empty-placeholder" id="emptyMsg">Waiting for others to join…</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+
+    <button class="ctrl on" id="btnMic" onclick="toggleMic()" title="Toggle microphone">
+      <svg id="svgMic" viewBox="0 0 24 24">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+      </svg>
+      <span class="ctrl-label" id="lblMic">Mute</span>
+    </button>
+
+    <button class="ctrl on" id="btnCam" onclick="toggleCam()" title="Toggle camera">
+      <svg id="svgCam" viewBox="0 0 24 24">
+        <path d="M15 8v8H5V8h10m1-2H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4V7a1 1 0 00-1-1z"/>
+      </svg>
+      <span class="ctrl-label" id="lblCam">Camera</span>
+    </button>
+
+    <button class="ctrl on" id="btnScreen" onclick="toggleScreen()" title="Share screen">
+      <svg viewBox="0 0 24 24">
+        <path d="M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h3l-1 1v2h12v-2l-1-1h3c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11z"/>
+      </svg>
+      <span class="ctrl-label" id="lblScreen">Share</span>
+    </button>
+
+    <button class="ctrl end" onclick="leaveRoom()" title="Leave room">
+      <svg viewBox="0 0 24 24">
+        <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+      </svg>
+      <span class="ctrl-label">Leave</span>
+    </button>
+
+  </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script>
+// ── URL params ────────────────────────────────────────────────────────────
+const qp       = new URLSearchParams(location.search);
+const ROOM     = qp.get('room') || '';
+const MY_NAME  = qp.get('name') || 'Guest';
+const TOKEN    = qp.get('token') || '';
+const LK_URL   = qp.get('url')   || '';
+
+if (!TOKEN || !LK_URL) { location.href = '/'; }
+
+document.getElementById('roomLabel').textContent   = ROOM;
+document.getElementById('overlayRoom').textContent = ROOM;
+
+// ── State ─────────────────────────────────────────────────────────────────
+const LK   = window.LivekitClient;
+let room;
+let micOn    = true;
+let camOn    = true;
+let screenOn = false;
+let startTs  = 0;
+
+// ── Duration timer ────────────────────────────────────────────────────────
+setInterval(() => {
+  if (!startTs) return;
+  const s = Math.floor((Date.now() - startTs) / 1000);
+  const mm = String(Math.floor(s / 60)).padStart(2,'0');
+  const ss = String(s % 60).padStart(2,'0');
+  document.getElementById('duration').textContent = `${mm}:${ss}`;
+}, 1000);
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3100);
+}
+
+// ── Participant count ─────────────────────────────────────────────────────
+function refreshCount() {
+  if (!room) return;
+  const n = room.remoteParticipants.size + 1;
+  document.getElementById('pCount').textContent = n === 1 ? '1 participant' : `${n} participants`;
+}
+
+// ── Grid count attribute ──────────────────────────────────────────────────
+function refreshGrid() {
+  const grid  = document.getElementById('grid');
+  const tiles = grid.querySelectorAll('.tile');
+  grid.setAttribute('data-count', tiles.length);
+  document.getElementById('emptyMsg').style.display = tiles.length ? 'none' : 'flex';
+}
+
+// ── Tile helpers ──────────────────────────────────────────────────────────
+function initial(name) { return (name || '?')[0].toUpperCase(); }
+
+function makeTile(identity, isLocal) {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.id = `tile-${identity}`;
+  tile.innerHTML = `
+    <div class="tile-avatar" id="av-${identity}">
+      <div class="avatar-circle">${initial(identity)}</div>
+    </div>
+    <div class="tile-footer">
+      <span class="tile-name">
+        ${identity}
+        ${isLocal ? '<span class="you-tag">You</span>' : ''}
+      </span>
+      <div class="tile-icons">
+        <div class="tile-icon" id="micIco-${identity}" title="Mic">
+          <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        </div>
+      </div>
+    </div>`;
+  return tile;
+}
+
+function addTile(identity, isLocal = false) {
+  if (document.getElementById(`tile-${identity}`)) return;
+  const grid = document.getElementById('grid');
+  grid.appendChild(makeTile(identity, isLocal));
+  refreshGrid();
+  refreshCount();
+}
+
+function removeTile(identity) {
+  document.getElementById(`tile-${identity}`)?.remove();
+  refreshGrid();
+  refreshCount();
+}
+
+function attachTrack(identity, track) {
+  const tile = document.getElementById(`tile-${identity}`);
+  if (!tile) return;
+  let video = tile.querySelector('video');
+  if (!video) {
+    video = document.createElement('video');
+    video.autoplay = true;
+    video.playsInline = true;
+    video.muted = (room && identity === room.localParticipant?.identity);
+    const av = document.getElementById(`av-${identity}`);
+    tile.insertBefore(video, av);
+  }
+  track.attach(video);
+  const av = document.getElementById(`av-${identity}`);
+  if (av) av.style.display = 'none';
+}
+
+function detachVideo(identity) {
+  const tile = document.getElementById(`tile-${identity}`);
+  if (!tile) return;
+  tile.querySelector('video')?.remove();
+  const av = document.getElementById(`av-${identity}`);
+  if (av) av.style.display = '';
+}
+
+function setMicIcon(identity, muted) {
+  document.getElementById(`micIco-${identity}`)?.classList.toggle('off', muted);
+}
+
+// ── Wire up a remote participant ──────────────────────────────────────────
+function wireParticipant(p) {
+  // Already published tracks
+  p.videoTrackPublications.forEach(pub => {
+    if (pub.track) attachTrack(p.identity, pub.track);
+  });
+  p.audioTrackPublications.forEach(pub => {
+    setMicIcon(p.identity, pub.isMuted);
+  });
+
+  p.on(LK.ParticipantEvent.TrackSubscribed,   (track) => {
+    if (track.kind === LK.Track.Kind.Video) attachTrack(p.identity, track);
+  });
+  p.on(LK.ParticipantEvent.TrackUnsubscribed, (track) => {
+    if (track.kind === LK.Track.Kind.Video) detachVideo(p.identity);
+  });
+  p.on(LK.ParticipantEvent.TrackMuted,   (pub) => {
+    if (pub.kind === LK.Track.Kind.Audio) setMicIcon(p.identity, true);
+  });
+  p.on(LK.ParticipantEvent.TrackUnmuted, (pub) => {
+    if (pub.kind === LK.Track.Kind.Audio) setMicIcon(p.identity, false);
+  });
+  p.on(LK.ParticipantEvent.IsSpeakingChanged, speaking => {
+    document.getElementById(`tile-${p.identity}`)?.classList.toggle('speaking', speaking);
+  });
+}
+
+// ── Connect ───────────────────────────────────────────────────────────────
+async function connect() {
+  room = new LK.Room({ adaptiveStream: true, dynacast: true });
+
+  room
+    .on(LK.RoomEvent.ParticipantConnected, (p) => {
+      addTile(p.identity);
+      wireParticipant(p);
+      toast(`${p.identity} joined`);
+    })
+    .on(LK.RoomEvent.ParticipantDisconnected, (p) => {
+      removeTile(p.identity);
+      toast(`${p.identity} left`);
+    })
+    .on(LK.RoomEvent.LocalTrackPublished, (pub) => {
+      if (pub.track?.kind === LK.Track.Kind.Video) attachTrack(room.localParticipant.identity, pub.track);
+    })
+    .on(LK.RoomEvent.LocalTrackUnpublished, (pub) => {
+      if (pub.track?.kind === LK.Track.Kind.Video) detachVideo(room.localParticipant.identity);
+    })
+    .on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      document.querySelectorAll('.tile').forEach(t => t.classList.remove('speaking'));
+      speakers.forEach(s => document.getElementById(`tile-${s.identity}`)?.classList.add('speaking'));
+    })
+    .on(LK.RoomEvent.Disconnected, () => toast('Disconnected from room'));
+
+  await room.connect(LK_URL, TOKEN);
+
+  // Local tile
+  addTile(room.localParticipant.identity, true);
+
+  // Existing remote participants
+  room.remoteParticipants.forEach(p => {
+    addTile(p.identity);
+    wireParticipant(p);
+  });
+
+  // Start camera + mic
+  await room.localParticipant.enableCameraAndMicrophone();
+
+  startTs = Date.now();
+  document.getElementById('overlay').classList.add('gone');
+  toast(`Joined ${ROOM}`);
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────
+async function toggleMic() {
+  micOn = !micOn;
+  await room.localParticipant.setMicrophoneEnabled(micOn);
+  setMicIcon(room.localParticipant.identity, !micOn);
+  const btn = document.getElementById('btnMic');
+  btn.className = `ctrl ${micOn ? 'on' : 'off'}`;
+  document.getElementById('lblMic').textContent = micOn ? 'Mute' : 'Unmute';
+  toast(micOn ? 'Microphone on' : 'Microphone muted');
+}
+
+async function toggleCam() {
+  camOn = !camOn;
+  await room.localParticipant.setCameraEnabled(camOn);
+  const btn = document.getElementById('btnCam');
+  btn.className = `ctrl ${camOn ? 'on' : 'off'}`;
+  document.getElementById('lblCam').textContent = camOn ? 'Camera' : 'No cam';
+  toast(camOn ? 'Camera on' : 'Camera off');
+}
+
+async function toggleScreen() {
+  screenOn = !screenOn;
+  await room.localParticipant.setScreenShareEnabled(screenOn);
+  const btn = document.getElementById('btnScreen');
+  btn.className = `ctrl ${screenOn ? 'on' : 'off'}`;
+  document.getElementById('lblScreen').textContent = screenOn ? 'Sharing' : 'Share';
+  toast(screenOn ? 'Screen sharing started' : 'Screen sharing stopped');
+}
+
+async function leaveRoom() {
+  await room?.disconnect();
+  location.href = '/';
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────
+connect().catch(err => {
+  console.error(err);
+  alert('Could not connect: ' + err.message);
+  location.href = '/';
+});
+
+window.addEventListener('beforeunload', () => room?.disconnect());
+</script>
+}
